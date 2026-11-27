@@ -427,18 +427,6 @@ main { padding-block: 28px 40px; display: grid; gap: 28px; }
       { nombre: 'Canto inédito', videos: [
         { codigo: 'CI-1', titulo: 'Misión Central de Chile', participante: 'MCCh', video: { tipo: 'ninguno' } },
         { codigo: 'CI-2', titulo: 'Misión Sur Metropolitana de Chile', participante: 'MSMCh', video: { tipo: 'ninguno' } }
-      ] },
-      { nombre: 'Libro del año · Conquistadores', videos: [
-        { codigo: 'LCQ-1', titulo: 'Finalista de ejemplo', participante: 'AMCh', video: { tipo: 'ninguno' } }
-      ] },
-      { nombre: 'Libro del año · Líder de Conquistadores', videos: [
-        { codigo: 'LLC-1', titulo: 'Finalista de ejemplo', participante: 'AMCh', video: { tipo: 'ninguno' } }
-      ] },
-      { nombre: 'Libro del año · Aventureros', videos: [
-        { codigo: 'LAV-1', titulo: 'Finalista de ejemplo', participante: 'ACSCh', video: { tipo: 'ninguno' } }
-      ] },
-      { nombre: 'Libro del año · Líder de Aventureros', videos: [
-        { codigo: 'LLA-1', titulo: 'Finalista de ejemplo', participante: 'ACSCh', video: { tipo: 'ninguno' } }
       ] }
     ]
   };
@@ -589,6 +577,8 @@ main { padding-block: 28px 40px; display: grid; gap: 28px; }
 
   function iniciarVotacion() {
     llamar('obtenerDatos').then(function (d) {
+      // Solo se muestran las categorías que tienen finalistas.
+      d.categorias = (d.categorias || []).filter(function (c) { return c.videos && c.videos.length; });
       estado.datos = d;
       var nombres = d.categorias.map(function (c) { return c.nombre; });
       pintarCabecera({ titulo: d.titulo, organiza: d.organiza, fecha: d.fecha, subtitulo: d.subtitulo, transmision: d.transmision, categorias: nombres });
@@ -872,6 +862,7 @@ main { padding-block: 28px 40px; display: grid; gap: 28px; }
     var cargar = function () {
       llamar('obtenerResultados', clave).then(function (r) {
         if (!r || !r.ok) { pintarEstado(null, 'No se pueden mostrar los resultados', (r && r.mensaje) || ''); return; }
+        r.categorias = (r.categorias || []).filter(function (c) { return c.videos && c.videos.length; });
         pintarResultados(r);
       }).catch(function () {
         var nota = $('actualizado');
